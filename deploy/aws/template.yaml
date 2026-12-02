@@ -1,0 +1,40 @@
+# AWS SAM: the API as a container Lambda behind a function URL (Lambda Web Adapter runs uvicorn unchanged).
+#   sam build && sam deploy --guided
+# The API key is read from SSM Parameter Store at deploy time; nothing secret is in the image.
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: Ask EBI - NBA stats question answering agent
+
+Parameters:
+  AnthropicKeyParam:
+    Type: AWS::SSM::Parameter::Value<String>
+    Default: /askebi/anthropic_api_key
+    NoEcho: true
+  Model:
+    Type: String
+    Default: claude-opus-5-5
+
+Resources:
+  AskEbiFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      PackageType: Image
+      MemorySize: 2048
+      Timeout: 120
+      Architectures: [x86_64]
+      ReservedConcurrentExecutions: 4      # caps spend: at most four questions in flight
+      Environment:
+        Variables:
+          ASKEBI_PROVIDERS: anthropic
+          ASKEBI_MODEL: !Ref Model
+          ANTHROPIC_API_KEY: !Ref AnthropicKeyParam
+          ASKEBI_MAX_CONCURRENT: "1"
+      FunctionUrlConfig:
+        AuthType: NONE
+    Metadata:
+      DockerContext: ../..
+      Dockerfile: Dockerfile
+
+Outputs:
+  Url:
+    Value: !GetAtt AskEbiFunctionUrl.FunctionUrl

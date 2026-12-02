@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ask EBI</title>
+<style>
+  :root { --bg: #f7f6f2; --fg: #16181d; --muted: #6b6f78; --line: #dedcd4; --accent: #1f5eff; --ok: #157347; --warn: #9a6400; --card: #fff; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #111317; --fg: #eceae4; --muted: #9a9ea8; --line: #2a2d34; --accent: #7aa2ff; --ok: #5fd39a; --warn: #f0b75a; --card: #181b20; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.5 system-ui, -apple-system, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 32px 16px 64px; }
+  h1 { font-size: 28px; margin: 0 0 4px; letter-spacing: -0.02em; }
+  .sub { color: var(--muted); margin: 0 0 24px; }
+  form { display: flex; gap: 8px; }
+  input { flex: 1; min-width: 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--fg); font-size: 16px; }
+  button { padding: 12px 18px; border: 0; border-radius: 10px; background: var(--accent); color: #fff; font-weight: 600; font-size: 16px; cursor: pointer; }
+  button:disabled { opacity: .5; }
+  .examples { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 24px; }
+  .examples button { background: transparent; color: var(--muted); border: 1px solid var(--line); font-weight: 400; font-size: 13px; padding: 6px 10px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px; margin-top: 16px; }
+  .status { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; font-weight: 700; }
+  .answered { color: var(--ok); } .partial, .cannot_answer { color: var(--warn); }
+  .answer { font-size: 20px; margin: 6px 0 10px; }
+  .meta { color: var(--muted); font-size: 13px; }
+  pre { white-space: pre-wrap; word-break: break-word; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px; font-size: 12px; }
+  table { border-collapse: collapse; font-size: 12px; margin-top: 6px; display: block; overflow-x: auto; }
+  td, th { border: 1px solid var(--line); padding: 3px 6px; text-align: left; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Ask EBI</h1>
+  <p class="sub">NBA regular-season stats, 2020-21 to now. Every number is computed by SQL you can inspect.</p>
+  <form id="f"><input id="q" placeholder="How many games did Curry and Butler win after trailing by 10+?" autocomplete="off"><button id="go">Ask</button></form>
+  <div class="examples" id="ex"></div>
+  <div id="out"></div>
+</main>
+<script>
+const EX = ["How many triple-doubles did the Joker have in 2023-24?", "Which five-man lineup played the most minutes for the Celtics in 2023-24?",
+            "What was the Pistons' longest losing streak in 2023-24?", "Who won MVP in 2023-24?"];
+const ex = document.getElementById("ex"), out = document.getElementById("out"), q = document.getElementById("q"), go = document.getElementById("go");
+EX.forEach(t => { const b = document.createElement("button"); b.type = "button"; b.textContent = t; b.onclick = () => { q.value = t; run(); }; ex.appendChild(b); });
+document.getElementById("f").onsubmit = e => { e.preventDefault(); run(); };
+function esc(s) { return String(s ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c])); }
+async function run() {
+  if (!q.value.trim()) return;
+  go.disabled = true; out.innerHTML = '<div class="card meta">Working: resolving names, writing SQL, checking the answer...</div>';
+  try {
+    const r = await fetch("/ask", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({question: q.value})});
+    const d = await r.json(); const a = d.answer;
+    let html = `<div class="card"><div class="status ${a.status}">${a.status.replace("_", " ")}</div><div class="answer">${esc(a.answer)}</div>`;
+    if (a.caveats) html += `<div class="meta">${esc(a.caveats)}</div>`;
+    const n = (k, w) => `${k} ${w}${k === 1 ? "" : "s"}`;
+    html += `<div class="meta">${n(d.totals.steps, "model step")}, ${n(d.totals.sql_calls, "SQL query").replace("querys", "queries")}, ${(d.totals.latency_ms / 1000).toFixed(1)} s, ${d.grounded ? "every value found in the cited rows" : "not grounded"}</div></div>`;
+    for (const ev of d.evidence) {
+      html += `<div class="card"><div class="meta">${esc(ev.id)}</div><pre>${esc(ev.sql)}</pre><table><tr>${ev.columns.map(c => `<th>${esc(c)}</th>`).join("")}</tr>` +
+              ev.rows.slice(0, 10).map(row => `<tr>${row.map(v => `<td>${esc(v)}</td>`).join("")}</tr>`).join("") + `</table></div>`;
+    }
+    out.innerHTML = html;
+  } catch (e) { out.innerHTML = `<div class="card">Request failed: ${esc(e)}</div>`; }
+  go.disabled = false;
+}
+</script>
+</body>
+</html>

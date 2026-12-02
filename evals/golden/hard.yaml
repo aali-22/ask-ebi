@@ -1,0 +1,254 @@
+# Hard: window functions (streaks, rest, previous game), lineup grouping, on-court differentials, definitions that only
+# the knowledge base states (clutch, rest days), year-over-year changes, ties, and unanswerables that look answerable.
+
+- id: h001
+  tier: hard
+  skills: [streak]
+  question: What was the longest winning streak by any team in the 2023-24 season?
+  gold_sql: |
+    WITH t AS (SELECT team, game_date, won,
+                      ROW_NUMBER() OVER (PARTITION BY team ORDER BY game_date)
+                      - ROW_NUMBER() OVER (PARTITION BY team, won ORDER BY game_date) AS grp
+               FROM team_games WHERE season = '2023-24')
+    SELECT MAX(n) FROM (SELECT team, grp, COUNT(*) AS n FROM t WHERE won = 1 GROUP BY team, grp)
+- id: h002
+  tier: hard
+  skills: [streak, ties]
+  question: Which team had the longest winning streak of the 2022-23 season?
+  answer_type: list
+  gold_sql: |
+    WITH t AS (SELECT team, game_date, won,
+                      ROW_NUMBER() OVER (PARTITION BY team ORDER BY game_date)
+                      - ROW_NUMBER() OVER (PARTITION BY team, won ORDER BY game_date) AS grp
+               FROM team_games WHERE season = '2022-23'),
+         s AS (SELECT team, COUNT(*) AS n FROM t WHERE won = 1 GROUP BY team, grp)
+    SELECT DISTINCT team FROM s WHERE n = (SELECT MAX(n) FROM s)
+- id: h003
+  tier: hard
+  skills: [streak]
+  question: What was the Detroit Pistons' longest losing streak in 2023-24?
+  gold_sql: |
+    WITH t AS (SELECT game_date, won, ROW_NUMBER() OVER (ORDER BY game_date)
+                      - ROW_NUMBER() OVER (PARTITION BY won ORDER BY game_date) AS grp
+               FROM team_games WHERE team = 'DET' AND season = '2023-24')
+    SELECT MAX(n) FROM (SELECT grp, COUNT(*) AS n FROM t WHERE won = 0 GROUP BY grp)
+- id: h004
+  tier: hard
+  skills: [streak]
+  question: In 2020-21, what was Stephen Curry's longest run of consecutive games played with 30 or more points?
+  gold_sql: |
+    WITH g AS (SELECT game_date, (pts >= 30) AS hit, ROW_NUMBER() OVER (ORDER BY game_date)
+                      - ROW_NUMBER() OVER (PARTITION BY (pts >= 30) ORDER BY game_date) AS grp
+               FROM player_games WHERE player_id = 'nba:p3975' AND season = '2020-21' AND played = 1)
+    SELECT MAX(n) FROM (SELECT grp, COUNT(*) AS n FROM g WHERE hit = 1 GROUP BY grp)
+- id: h005
+  tier: hard
+  skills: [stints]
+  question: Which two Warriors players spent the most minutes on the court together in 2022-23?
+  answer_type: list
+  gold_sql: |
+    WITH pairs AS (
+      SELECT a.player_id AS p1, b.player_id AS p2, SUM(s.seconds) AS secs
+      FROM stint_players a
+      JOIN stint_players b ON a.game_id = b.game_id AND a.stint_no = b.stint_no AND a.team = b.team AND a.player_id < b.player_id
+      JOIN stints s ON s.game_id = a.game_id AND s.stint_no = a.stint_no
+      JOIN games g ON g.game_id = a.game_id
+      WHERE a.team = 'GS' AND g.season = '2022-23' GROUP BY 1, 2 ORDER BY secs DESC LIMIT 1)
+    SELECT p.name FROM players p JOIN pairs ON p.player_id IN (pairs.p1, pairs.p2)
+- id: h006
+  tier: hard
+  skills: [lineups]
+  question: Which five-man lineup played the most minutes for the Celtics in 2023-24?
+  answer_type: list
+  gold_sql: |
+    WITH l AS (SELECT sp.game_id, sp.stint_no, s.seconds, group_concat(sp.player_id, ',' ORDER BY sp.player_id) AS lineup
+               FROM stint_players sp JOIN stints s ON s.game_id = sp.game_id AND s.stint_no = sp.stint_no
+               JOIN games g ON g.game_id = sp.game_id
+               WHERE sp.team = 'BOS' AND g.season = '2023-24' GROUP BY sp.game_id, sp.stint_no),
+         top AS (SELECT lineup FROM l GROUP BY lineup ORDER BY SUM(seconds) DESC LIMIT 1)
+    SELECT p.name FROM players p, top WHERE instr(',' || top.lineup || ',', ',' || p.player_id || ',') > 0
+- id: h007
+  tier: hard
+  skills: [lineups]
+  question: How many minutes did the Celtics' most-used five-man lineup play together in 2023-24?
+  gold_sql: |
+    WITH l AS (SELECT sp.game_id, sp.stint_no, s.seconds, group_concat(sp.player_id, ',' ORDER BY sp.player_id) AS lineup
+               FROM stint_players sp JOIN stints s ON s.game_id = sp.game_id AND s.stint_no = sp.stint_no
+               JOIN games g ON g.game_id = sp.game_id
+               WHERE sp.team = 'BOS' AND g.season = '2023-24' GROUP BY sp.game_id, sp.stint_no)
+    SELECT SUM(seconds) / 60.0 AS mins FROM l GROUP BY lineup ORDER BY mins DESC LIMIT 1
+  round: 1
+  tolerance: 2
+- id: h008
+  tier: hard
+  skills: [stints, definition]
+  question: What was the Warriors' point differential with Stephen Curry and Draymond Green on the court together in 2022-23?
+  gold_sql: |
+    SELECT SUM(CASE WHEN g.home_team = 'GS' THEN s.home_pts - s.away_pts ELSE s.away_pts - s.home_pts END)
+    FROM stint_players a
+    JOIN stint_players b ON a.game_id = b.game_id AND a.stint_no = b.stint_no AND a.team = b.team
+    JOIN stints s ON s.game_id = a.game_id AND s.stint_no = a.stint_no
+    JOIN games g ON g.game_id = a.game_id
+    WHERE a.player_id = 'nba:p3975' AND b.player_id = 'nba:p6589' AND g.season = '2022-23'
+- id: h009
+  tier: hard
+  skills: [definition, stints]
+  question: How many games in 2023-24 were clutch games?
+  gold_sql: |
+    SELECT COUNT(DISTINCT s.game_id) FROM stints s JOIN games g ON g.game_id = s.game_id
+    WHERE g.season = '2023-24' AND g.flow_ok = 1 AND ((s.period = 4 AND s.end_sec >= 420) OR s.period >= 5)
+      AND ABS(s.home_score_end - s.away_score_end) <= 5
+- id: h010
+  tier: hard
+  skills: [definition, stints]
+  question: How many clutch games did the Warriors win in 2022-23?
+  gold_sql: |
+    SELECT COUNT(*) FROM team_games t WHERE t.team = 'GS' AND t.season = '2022-23' AND t.won = 1
+      AND EXISTS (SELECT 1 FROM stints s JOIN games g ON g.game_id = s.game_id
+                  WHERE s.game_id = t.game_id AND g.flow_ok = 1 AND ((s.period = 4 AND s.end_sec >= 420) OR s.period >= 5)
+                    AND ABS(s.home_score_end - s.away_score_end) <= 5)
+- id: h012
+  tier: hard
+  skills: [periods]
+  question: How many games did the Warriors win in 2022-23 when they scored 35 or more points in the first quarter?
+  gold_sql: |
+    SELECT COUNT(*) FROM team_games t JOIN period_scores ps ON ps.game_id = t.game_id AND ps.team = t.team AND ps.period = 1
+    WHERE t.team = 'GS' AND t.season = '2022-23' AND ps.pts >= 35 AND t.won = 1
+- id: h013
+  tier: hard
+  skills: [definition, window]
+  question: How many games did the Nuggets win in 2022-23 when they had two or more days of rest?
+  gold_sql: |
+    WITH t AS (SELECT game_date, won, julianday(game_date) - julianday(LAG(game_date) OVER (ORDER BY game_date)) - 1 AS rest
+               FROM team_games WHERE team = 'DEN' AND season = '2022-23')
+    SELECT COUNT(*) FROM t WHERE rest >= 2 AND won = 1
+- id: h014
+  tier: hard
+  question: Which player had the most games with at least 20 points, 10 rebounds and 10 assists in 2023-24?
+  answer_type: name
+  gold_sql: |
+    SELECT player_name FROM player_games WHERE season = '2023-24' AND pts >= 20 AND reb >= 10 AND ast >= 10
+    GROUP BY player_id ORDER BY COUNT(*) DESC LIMIT 1
+- id: h015
+  tier: hard
+  skills: [definition]
+  question: How many different players recorded a triple-double in a loss in 2022-23?
+  gold_sql: |
+    SELECT COUNT(DISTINCT player_id) FROM player_games WHERE season = '2022-23' AND played = 1 AND team_won = 0
+      AND ((pts >= 10) + (reb >= 10) + (ast >= 10) + (stl >= 10) + (blk >= 10)) >= 3
+- id: h016
+  tier: hard
+  question: Which player improved his points per game the most from 2022-23 to 2023-24, minimum 50 games in both seasons?
+  answer_type: name
+  gold_sql: |
+    WITH a AS (SELECT player_id, AVG(pts) AS ppg FROM player_games WHERE season = '2022-23' AND played = 1
+               GROUP BY player_id HAVING COUNT(*) >= 50),
+         b AS (SELECT player_id, AVG(pts) AS ppg FROM player_games WHERE season = '2023-24' AND played = 1
+               GROUP BY player_id HAVING COUNT(*) >= 50)
+    SELECT p.name FROM a JOIN b USING (player_id) JOIN players p USING (player_id) ORDER BY b.ppg - a.ppg DESC LIMIT 1
+- id: h017
+  tier: hard
+  question: Which team improved its win total the most from 2022-23 to 2023-24?
+  answer_type: team
+  gold_sql: |
+    WITH w AS (SELECT team, SUM(CASE WHEN season = '2023-24' THEN won ELSE 0 END)
+                            - SUM(CASE WHEN season = '2022-23' THEN won ELSE 0 END) AS gain
+               FROM team_games WHERE season IN ('2022-23', '2023-24') GROUP BY team)
+    SELECT team FROM w ORDER BY gain DESC LIMIT 1
+- id: h019
+  tier: hard
+  question: In games where Nikola Jokic had 15 or more assists, what was Denver's winning percentage across all seasons in the data?
+  answer_type: percent
+  gold_sql: SELECT AVG(team_won) FROM player_games WHERE player_id = 'nba:p3112335' AND played = 1 AND ast >= 15
+  round: 4
+  tolerance: 0.002
+- id: h022
+  tier: hard
+  skills: [comeback]
+  question: How many times did a team blow a 20-point lead and lose in 2023-24?
+  gold_sql: SELECT COUNT(*) FROM team_games WHERE season = '2023-24' AND won = 0 AND max_lead >= 20
+- id: h023
+  tier: hard
+  question: Which player has the most 40-point games in this data?
+  answer_type: name
+  gold_sql: SELECT player_name FROM player_games WHERE pts >= 40 GROUP BY player_id ORDER BY COUNT(*) DESC LIMIT 1
+- id: h024
+  tier: hard
+  skills: [window]
+  question: What was Stephen Curry's scoring average in games right after a Warriors loss in 2022-23?
+  gold_sql: |
+    WITH t AS (SELECT game_id, LAG(won) OVER (ORDER BY game_date) AS prev_won
+               FROM team_games WHERE team = 'GS' AND season = '2022-23')
+    SELECT AVG(p.pts) FROM player_games p JOIN t ON t.game_id = p.game_id
+    WHERE p.player_id = 'nba:p3975' AND p.played = 1 AND t.prev_won = 0
+  round: 2
+  tolerance: 0.1
+- id: h025
+  tier: hard
+  skills: [ties]
+  question: Which opponent did the Celtics lose to most often in 2023-24?
+  answer_type: list
+  gold_sql: |
+    WITH c AS (SELECT opponent, COUNT(*) AS n FROM team_games WHERE team = 'BOS' AND season = '2023-24' AND won = 0
+               GROUP BY opponent)
+    SELECT opponent FROM c WHERE n = (SELECT MAX(n) FROM c)
+- id: h027
+  tier: hard
+  question: Which calendar month of the 2023-24 season had the highest average combined points per game?
+  answer_type: month
+  gold_sql: |
+    SELECT CASE strftime('%m', game_date) WHEN '10' THEN 'October' WHEN '11' THEN 'November' WHEN '12' THEN 'December'
+           WHEN '01' THEN 'January' WHEN '02' THEN 'February' WHEN '03' THEN 'March' WHEN '04' THEN 'April' END
+    FROM games WHERE season = '2023-24' GROUP BY strftime('%m', game_date)
+    ORDER BY AVG(home_score + away_score) DESC LIMIT 1
+- id: h028
+  tier: hard
+  skills: [definition]
+  question: How many triple-doubles were recorded across the league in 2023-24?
+  gold_sql: |
+    SELECT COUNT(*) FROM player_games WHERE season = '2023-24' AND played = 1
+      AND ((pts >= 10) + (reb >= 10) + (ast >= 10) + (stl >= 10) + (blk >= 10)) >= 3
+- id: h029
+  tier: hard
+  question: What share of games did the home team win in 2020-21?
+  answer_type: percent
+  gold_sql: SELECT AVG(home_score > away_score) FROM games WHERE season = '2020-21'
+  round: 4
+  tolerance: 0.002
+- id: h030
+  tier: hard
+  skills: [definition]
+  question: Which player had the highest true shooting percentage in 2023-24 among players with at least 1,000 field goal attempts?
+  answer_type: name
+  gold_sql: |
+    SELECT player_name FROM player_games WHERE season = '2023-24' AND played = 1 GROUP BY player_id
+    HAVING SUM(fga) >= 1000 ORDER BY 1.0 * SUM(pts) / (2 * (SUM(fga) + 0.44 * SUM(fta))) DESC LIMIT 1
+- id: h031
+  tier: hard
+  skills: [periods]
+  question: How many points did the Warriors have at halftime of their 2022-23 season opener?
+  gold_sql: |
+    SELECT SUM(ps.pts) FROM period_scores ps
+    WHERE ps.team = 'GS' AND ps.period IN (1, 2)
+      AND ps.game_id = (SELECT game_id FROM team_games WHERE team = 'GS' AND season = '2022-23' ORDER BY game_date LIMIT 1)
+- id: h032
+  tier: hard
+  expect_status: partial
+  skills: [definition]
+  question: How many clutch games did the Warriors play in 2022-23, and who took their last shot most often?
+  gold_sql: |
+    SELECT COUNT(*) FROM team_games t WHERE t.team = 'GS' AND t.season = '2022-23'
+      AND EXISTS (SELECT 1 FROM stints s JOIN games g ON g.game_id = s.game_id
+                  WHERE s.game_id = t.game_id AND g.flow_ok = 1 AND ((s.period = 4 AND s.end_sec >= 420) OR s.period >= 5)
+                    AND ABS(s.home_score_end - s.away_score_end) <= 5)
+
+# unanswerable questions that look answerable: the data has team quarter scores and per-game box scores, not who did
+# what inside a game
+- {id: h101, tier: hard, expect_status: cannot_answer, reason: not_recorded, question: "Who scored the most fourth-quarter points in 2023-24?"}
+- {id: h102, tier: hard, expect_status: cannot_answer, reason: not_recorded, question: "Which player scored the most first-quarter points in a single game in 2023-24?"}
+- {id: h103, tier: hard, expect_status: cannot_answer, reason: not_recorded, question: "How many points did Stephen Curry score in clutch time in 2022-23?"}
+- {id: h104, tier: hard, expect_status: cannot_answer, reason: not_recorded, question: "Who assisted Stephen Curry's baskets most often in 2022-23?"}
+- {id: h105, tier: hard, expect_status: cannot_answer, reason: not_recorded, question: "How many corner threes did the Celtics make in 2023-24?"}
+- {id: h106, tier: hard, expect_status: cannot_answer, reason: not_recorded, question: "How many and-one plays did Giannis Antetokounmpo have in 2022-23?"}
+- {id: h107, tier: hard, expect_status: cannot_answer, reason: not_recorded, question: "What was Jayson Tatum's field goal percentage in the fourth quarter of 2023-24 games?"}
+- {id: h108, tier: hard, expect_status: cannot_answer, reason: not_recorded, question: "Who led the Lakers in points scored while LeBron James was on the bench in 2023-24?"}

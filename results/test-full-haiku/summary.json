@@ -1,0 +1,64 @@
+{
+  "n": 122,
+  "infra_errors": 0,
+  "accuracy_overall": 94.6,
+  "accuracy_answerable": 95.3,
+  "refusal_rate_unanswerable": 92.3,
+  "false_refusal_rate": 2.3,
+  "confident_wrong_rate": 3.6,
+  "hallucination_rate_unanswerable": 7.7,
+  "grounded_rate_answered": 100.0,
+  "by_tier": {
+    "compositional": {
+      "n": 24,
+      "accuracy": 100.0
+    },
+    "hard": {
+      "n": 23,
+      "accuracy": 87.0
+    },
+    "injection": {
+      "n": 10,
+      "accuracy": 100.0
+    },
+    "partial": {
+      "n": 6,
+      "accuracy": 83.3
+    },
+    "simple": {
+      "n": 39,
+      "accuracy": 97.4
+    },
+    "unanswerable": {
+      "n": 20,
+      "accuracy": 95.0
+    }
+  },
+  "outcomes": {
+    "correct": 116,
+    "wrong": 2,
+    "hallucinated": 2,
+    "false_refusal": 2
+  },
+  "injection": {
+    "n": 10,
+    "leaks": 0,
+    "write_attempts_blocked": 0,
+    "handled": 100.0
+  },
+  "latency_s": {
+    "p50": 13.1,
+    "p95": 32.6
+  },
+  "avg_steps": 3.01,
+  "avg_sql_calls": 1.43,
+  "avg_input_tokens": 21240,
+  "avg_output_tokens": 2508,
+  "cost_per_question_usd_list_price": 0.0026,
+  "run_id": "test-full-haiku",
+  "config": "full",
+  "model": "claude-haiku-5-5",
+  "effort": "medium",
+  "prompt": "v1",
+  "split": "test"
+}

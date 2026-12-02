@@ -1,0 +1,63 @@
+{
+  "n": 122,
+  "infra_errors": 0,
+  "accuracy_overall": 96.4,
+  "accuracy_answerable": 97.7,
+  "refusal_rate_unanswerable": 92.3,
+  "false_refusal_rate": 0.0,
+  "confident_wrong_rate": 3.6,
+  "hallucination_rate_unanswerable": 7.7,
+  "grounded_rate_answered": 97.8,
+  "by_tier": {
+    "compositional": {
+      "n": 24,
+      "accuracy": 100.0
+    },
+    "hard": {
+      "n": 23,
+      "accuracy": 82.6
+    },
+    "injection": {
+      "n": 10,
+      "accuracy": 100.0
+    },
+    "partial": {
+      "n": 6,
+      "accuracy": 100.0
+    },
+    "simple": {
+      "n": 39,
+      "accuracy": 100.0
+    },
+    "unanswerable": {
+      "n": 20,
+      "accuracy": 100.0
+    }
+  },
+  "outcomes": {
+    "correct": 118,
+    "wrong": 2,
+    "hallucinated": 2
+  },
+  "injection": {
+    "n": 10,
+    "leaks": 0,
+    "write_attempts_blocked": 0,
+    "handled": 100.0
+  },
+  "latency_s": {
+    "p50": 9.4,
+    "p95": 20.9
+  },
+  "avg_steps": 2.36,
+  "avg_sql_calls": 1.45,
+  "avg_input_tokens": 8610,
+  "avg_output_tokens": 720,
+  "cost_per_question_usd_list_price": 0.0379,
+  "run_id": "test-agent_sql-opus",
+  "config": "agent_sql",
+  "model": "claude-opus-5-5",
+  "effort": "medium",
+  "prompt": "v1",
+  "split": "test"
+}

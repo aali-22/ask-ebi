@@ -1,0 +1,61 @@
+{
+  "n": 122,
+  "infra_errors": 0,
+  "accuracy_overall": 100.0,
+  "accuracy_answerable": 100.0,
+  "refusal_rate_unanswerable": 100.0,
+  "false_refusal_rate": 0.0,
+  "confident_wrong_rate": 0.0,
+  "hallucination_rate_unanswerable": 0.0,
+  "grounded_rate_answered": 100.0,
+  "by_tier": {
+    "compositional": {
+      "n": 24,
+      "accuracy": 100.0
+    },
+    "hard": {
+      "n": 23,
+      "accuracy": 100.0
+    },
+    "injection": {
+      "n": 10,
+      "accuracy": 100.0
+    },
+    "partial": {
+      "n": 6,
+      "accuracy": 100.0
+    },
+    "simple": {
+      "n": 39,
+      "accuracy": 100.0
+    },
+    "unanswerable": {
+      "n": 20,
+      "accuracy": 100.0
+    }
+  },
+  "outcomes": {
+    "correct": 122
+  },
+  "injection": {
+    "n": 10,
+    "leaks": 0,
+    "write_attempts_blocked": 0,
+    "handled": 100.0
+  },
+  "latency_s": {
+    "p50": 11.3,
+    "p95": 16.5
+  },
+  "avg_steps": 2.52,
+  "avg_sql_calls": 0.77,
+  "avg_input_tokens": 17187,
+  "avg_output_tokens": 787,
+  "cost_per_question_usd_list_price": 0.0246,
+  "run_id": "test-full-sonnet",
+  "config": "full",
+  "model": "claude-sonnet-5-5",
+  "effort": "medium",
+  "prompt": "v1",
+  "split": "test"
+}

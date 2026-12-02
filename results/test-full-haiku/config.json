@@ -1,0 +1,19 @@
+{
+  "config": {
+    "name": "full",
+    "mode": "agent",
+    "retrieval": true,
+    "validate": true,
+    "prompt": "v1",
+    "model": "claude-haiku-5-5",
+    "effort": "medium",
+    "max_steps": 8,
+    "db": "stats",
+    "providers": [
+      "claude",
+      "claude-b"
+    ]
+  },
+  "split": "test",
+  "n": 122
+}

@@ -1,0 +1,94 @@
+{
+  "players": {
+    "bm25": {
+      "recall@1": 90.0,
+      "recall@5": 96.0,
+      "mrr": 0.925,
+      "n": 50,
+      "misses": [
+        "Wembanyamma",
+        "Domantis Sabonas"
+      ]
+    },
+    "dense": {
+      "recall@1": 96.0,
+      "recall@5": 100.0,
+      "mrr": 0.97,
+      "n": 50,
+      "misses": []
+    },
+    "fuzzy": {
+      "recall@1": 98.0,
+      "recall@5": 100.0,
+      "mrr": 0.987,
+      "n": 50,
+      "misses": []
+    },
+    "hybrid": {
+      "recall@1": 98.0,
+      "recall@5": 100.0,
+      "mrr": 0.99,
+      "n": 50,
+      "misses": []
+    }
+  },
+  "teams": {
+    "bm25": {
+      "recall@1": 100.0,
+      "recall@5": 100.0,
+      "mrr": 1.0,
+      "n": 30,
+      "misses": []
+    },
+    "dense": {
+      "recall@1": 100.0,
+      "recall@5": 100.0,
+      "mrr": 1.0,
+      "n": 30,
+      "misses": []
+    },
+    "fuzzy": {
+      "recall@1": 100.0,
+      "recall@5": 100.0,
+      "mrr": 1.0,
+      "n": 30,
+      "misses": []
+    },
+    "hybrid": {
+      "recall@1": 100.0,
+      "recall@5": 100.0,
+      "mrr": 1.0,
+      "n": 30,
+      "misses": []
+    }
+  },
+  "docs": {
+    "bm25": {
+      "recall@1": 70.8,
+      "recall@5": 91.7,
+      "mrr": 0.793,
+      "n": 24,
+      "misses": [
+        "are playoff games included",
+        "referees and attendance"
+      ]
+    },
+    "dense": {
+      "recall@1": 91.7,
+      "recall@5": 91.7,
+      "mrr": 0.917,
+      "n": 24,
+      "misses": [
+        "referees and attendance",
+        "player height or college"
+      ]
+    },
+    "hybrid": {
+      "recall@1": 87.5,
+      "recall@5": 100.0,
+      "mrr": 0.92,
+      "n": 24,
+      "misses": []
+    }
+  }
+}

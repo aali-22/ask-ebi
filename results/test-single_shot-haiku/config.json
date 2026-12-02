@@ -1,0 +1,19 @@
+{
+  "config": {
+    "name": "single_shot",
+    "mode": "single_shot",
+    "retrieval": false,
+    "validate": false,
+    "prompt": "v1",
+    "model": "claude-haiku-5-5",
+    "effort": "medium",
+    "max_steps": 8,
+    "db": "stats",
+    "providers": [
+      "claude",
+      "claude-b"
+    ]
+  },
+  "split": "test",
+  "n": 122
+}

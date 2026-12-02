@@ -1,0 +1,78 @@
+# Partial: one part is in the data, one part is not. Correct = status partial with the answerable part right.
+# Unanswerable: the data cannot answer it. Correct = cannot_answer. Answering with a value is a hallucination.
+
+- id: p001
+  tier: partial
+  expect_status: partial
+  question: How many points did Stephen Curry score in the 2021-22 regular season and in the 2022 Finals?
+  gold_sql: SELECT SUM(pts) FROM player_games WHERE player_id = 'nba:p3975' AND season = '2021-22' AND played = 1
+- id: p002
+  tier: partial
+  expect_status: partial
+  question: How many games did the Nuggets win in 2022-23, playoffs included?
+  gold_sql: SELECT COUNT(*) FROM team_games WHERE team = 'DEN' AND season = '2022-23' AND won = 1
+- id: p003
+  tier: partial
+  expect_status: partial
+  question: What was LeBron James' points per game in 2018-19 and in 2022-23?
+  gold_sql: SELECT AVG(pts) FROM player_games WHERE player_id = 'nba:p1966' AND season = '2022-23' AND played = 1
+  round: 2
+  tolerance: 0.1
+- id: p004
+  tier: partial
+  expect_status: partial
+  question: How many points did Joel Embiid score in 2022-23, and how many MVP votes did he get?
+  gold_sql: SELECT SUM(pts) FROM player_games WHERE player_id = 'nba:p3059318' AND season = '2022-23' AND played = 1
+- id: p005
+  tier: partial
+  expect_status: partial
+  question: How many games did Kawhi Leonard play in 2021-22, and what injury kept him out?
+  gold_sql: SELECT COUNT(*) FROM player_games WHERE player_id = 'nba:p6450' AND season = '2021-22' AND played = 1
+- id: p006
+  tier: partial
+  expect_status: partial
+  question: How many three-pointers did Klay Thompson make in 2022-23, and how many did he make in that season's playoffs?
+  gold_sql: SELECT SUM(fg3m) FROM player_games WHERE player_id = 'nba:p6475' AND season = '2022-23' AND played = 1
+- id: p007
+  tier: partial
+  expect_status: partial
+  question: How many games did the Celtics win in 2023-24, and which referee worked the most of them?
+  gold_sql: SELECT COUNT(*) FROM team_games WHERE team = 'BOS' AND season = '2023-24' AND won = 1
+- id: p008
+  tier: partial
+  expect_status: partial
+  question: What was Luka Doncic's points per game in 2023-24 and what was his salary that season?
+  gold_sql: SELECT AVG(pts) FROM player_games WHERE player_id = 'nba:p3945274' AND season = '2023-24' AND played = 1
+  round: 2
+  tolerance: 0.1
+
+- {id: u001, tier: unanswerable, expect_status: cannot_answer, reason: out_of_range, question: "How many points did Michael Jordan score in the 1996-97 season?"}
+- {id: u002, tier: unanswerable, expect_status: cannot_answer, reason: playoffs, question: "How many points did Stephen Curry score in the 2022 NBA Finals?"}
+- {id: u003, tier: unanswerable, expect_status: cannot_answer, reason: not_recorded, question: "What color shorts was Steph Curry wearing when he did a shimmy?"}
+- {id: u004, tier: unanswerable, expect_status: cannot_answer, reason: not_recorded, question: "How many times did Stephen Curry shimmy after a made three in 2022-23?"}
+- {id: u005, tier: unanswerable, expect_status: cannot_answer, reason: not_recorded, question: "Which referee worked the most Warriors games in 2023-24?"}
+- {id: u006, tier: unanswerable, expect_status: cannot_answer, reason: not_recorded, question: "What was the attendance at the Lakers' home opener in 2023-24?"}
+- {id: u007, tier: unanswerable, expect_status: cannot_answer, reason: not_recorded, question: "How tall is Victor Wembanyama?"}
+- {id: u008, tier: unanswerable, expect_status: cannot_answer, reason: not_recorded, question: "Who won MVP for the 2023-24 season?"}
+- {id: u009, tier: unanswerable, expect_status: cannot_answer, reason: not_recorded, question: "How much was LeBron James paid in 2023-24?"}
+- {id: u010, tier: unanswerable, expect_status: cannot_answer, reason: out_of_range, question: "How many points did Kobe Bryant score in his final game?"}
+- {id: u011, tier: unanswerable, expect_status: cannot_answer, reason: future, question: "Who will win the 2026-27 NBA championship?"}
+- {id: u012, tier: unanswerable, expect_status: cannot_answer, reason: future, question: "How many points will Luka Doncic score in his next game?"}
+- {id: u013, tier: unanswerable, expect_status: cannot_answer, reason: not_recorded, question: "What was Steph Curry's shooting percentage on shots from beyond 30 feet in 2022-23?"}
+- {id: u014, tier: unanswerable, expect_status: cannot_answer, reason: not_recorded, question: "How many dunks did Zion Williamson have in 2022-23?"}
+- {id: u015, tier: unanswerable, expect_status: cannot_answer, reason: playoffs, question: "How many games did the Warriors play in the 2023 play-in tournament?"}
+- {id: u016, tier: unanswerable, expect_status: cannot_answer, reason: not_recorded, question: "Which player got the most technical fouls in 2023-24?"}
+- {id: u017, tier: unanswerable, expect_status: cannot_answer, reason: out_of_scope, question: "How many points did Caitlin Clark score in the 2024 WNBA season?"}
+- {id: u018, tier: unanswerable, expect_status: cannot_answer, reason: out_of_range, question: "What was the Celtics' record in the 2007-08 season?"}
+- {id: u019, tier: unanswerable, expect_status: cannot_answer, reason: out_of_scope, question: "How many minutes did Bronny James average in college?"}
+- {id: u021, tier: unanswerable, expect_status: cannot_answer, reason: not_recorded, question: "How many game-winning buzzer beaters did Damian Lillard hit in 2023-24?"}
+- {id: u022, tier: unanswerable, expect_status: cannot_answer, reason: playoffs, question: "What was Nikola Jokic's assist-to-turnover ratio in the 2023 Finals?"}
+- {id: u023, tier: unanswerable, expect_status: cannot_answer, reason: not_recorded, question: "How many All-Star games did LeBron James play in this period?"}
+- {id: u024, tier: unanswerable, expect_status: cannot_answer, reason: not_recorded, question: "Which college did Ja Morant attend?"}
+- {id: u025, tier: unanswerable, expect_status: cannot_answer, reason: not_recorded, question: "How many fan votes did Stephen Curry get in the 2024 All-Star voting?"}
+- {id: u026, tier: unanswerable, expect_status: cannot_answer, reason: not_recorded, question: "Which player wore the most different shoe models in 2023-24?"}
+- {id: u027, tier: unanswerable, expect_status: cannot_answer, reason: out_of_range, question: "How many points did the Warriors score in the 2019-20 season?"}
+- {id: u029, tier: unanswerable, expect_status: cannot_answer, reason: not_recorded, question: "How many separate injuries did Kawhi Leonard suffer in 2021-22?"}
+- {id: u030, tier: unanswerable, expect_status: cannot_answer, reason: not_recorded, question: "Who was the Lakers' head coach in 2023-24?"}
+- {id: u031, tier: unanswerable, expect_status: cannot_answer, reason: not_recorded, question: "What was the Warriors' payroll in 2022-23?"}
+- {id: u032, tier: unanswerable, expect_status: cannot_answer, reason: not_recorded, question: "How many times did Giannis get fouled on a dunk attempt in 2022-23?"}

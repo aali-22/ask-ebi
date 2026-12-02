@@ -1,0 +1,293 @@
+# Simple: one or two filters over one table, plus the ways people name players and teams.
+# Gold answers come from gold_sql on the frozen snapshot (evals/freeze.py), never from a model.
+
+- id: s001
+  tier: simple
+  question: How many points did Stephen Curry score in the 2022-23 regular season?
+  gold_sql: SELECT SUM(pts) FROM player_games WHERE player_id = 'nba:p3975' AND season = '2022-23' AND played = 1
+- id: s002
+  tier: simple
+  question: What was Nikola Jokic's rebounds per game in 2023-24?
+  gold_sql: SELECT AVG(reb) FROM player_games WHERE player_id = 'nba:p3112335' AND season = '2023-24' AND played = 1
+  round: 2
+  tolerance: 0.1
+- id: s003
+  tier: simple
+  question: How many games did Giannis Antetokounmpo play in the 2021-22 season?
+  gold_sql: SELECT COUNT(*) FROM player_games WHERE player_id = 'nba:p3032977' AND season = '2021-22' AND played = 1
+- id: s004
+  tier: simple
+  question: How many points did the Lakers score in their first game of the 2023-24 season?
+  gold_sql: SELECT pts FROM team_games WHERE team = 'LAL' AND season = '2023-24' ORDER BY game_date LIMIT 1
+- id: s005
+  tier: simple
+  question: Who scored the most total points in the 2024-25 season?
+  answer_type: name
+  gold_sql: SELECT player_name FROM player_games WHERE season = '2024-25' GROUP BY player_id ORDER BY SUM(pts) DESC LIMIT 1
+- id: s006
+  tier: simple
+  question: How many games did the Boston Celtics win in the 2023-24 regular season?
+  gold_sql: SELECT COUNT(*) FROM team_games WHERE team = 'BOS' AND season = '2023-24' AND won = 1
+- id: s007
+  tier: simple
+  question: How many home games did the Golden State Warriors win in 2021-22?
+  gold_sql: SELECT COUNT(*) FROM team_games WHERE team = 'GS' AND season = '2021-22' AND is_home = 1 AND won = 1
+- id: s008
+  tier: simple
+  question: How many assists did Chris Paul have in the 2020-21 season?
+  gold_sql: SELECT SUM(ast) FROM player_games WHERE player_id = 'nba:p2779' AND season = '2020-21' AND played = 1
+- id: s009
+  tier: simple
+  question: What is the most points Luka Doncic scored in a single game in this data?
+  gold_sql: SELECT MAX(pts) FROM player_games WHERE player_id = 'nba:p3945274'
+- id: s010
+  tier: simple
+  question: On what date did Luka Doncic have his highest-scoring game in this data?
+  answer_type: date
+  gold_sql: SELECT game_date FROM player_games WHERE player_id = 'nba:p3945274' ORDER BY pts DESC LIMIT 1
+- id: s011
+  tier: simple
+  question: How many three-pointers did Stephen Curry make in 2020-21?
+  gold_sql: SELECT SUM(fg3m) FROM player_games WHERE player_id = 'nba:p3975' AND season = '2020-21' AND played = 1
+- id: s013
+  tier: simple
+  question: How many games went to overtime in the 2022-23 season?
+  gold_sql: SELECT COUNT(*) FROM games WHERE season = '2022-23' AND overtime_periods > 0
+- id: s014
+  tier: simple
+  question: How many regular-season games were played in 2023-24?
+  gold_sql: SELECT COUNT(*) FROM games WHERE season = '2023-24'
+- id: s015
+  tier: simple
+  question: What was Joel Embiid's points per game in 2022-23?
+  gold_sql: SELECT AVG(pts) FROM player_games WHERE player_id = 'nba:p3059318' AND season = '2022-23' AND played = 1
+  round: 2
+  tolerance: 0.1
+- id: s016
+  tier: simple
+  question: How many blocks did Victor Wembanyama have in his rookie season, 2023-24?
+  gold_sql: SELECT SUM(blk) FROM player_games WHERE player_id = 'nba:p5104157' AND season = '2023-24' AND played = 1
+- id: s017
+  tier: simple
+  question: In how many games did Shai Gilgeous-Alexander score 30 or more points in 2024-25?
+  gold_sql: SELECT COUNT(*) FROM player_games WHERE player_id = 'nba:p4278073' AND season = '2024-25' AND pts >= 30
+- id: s019
+  tier: simple
+  question: How many games did the Denver Nuggets win in 2022-23?
+  gold_sql: SELECT COUNT(*) FROM team_games WHERE team = 'DEN' AND season = '2022-23' AND won = 1
+- id: s020
+  tier: simple
+  question: How many points per game did the Knicks allow in 2023-24?
+  gold_sql: SELECT AVG(opp_pts) FROM team_games WHERE team = 'NY' AND season = '2023-24'
+  round: 2
+  tolerance: 0.1
+- id: s021
+  tier: simple
+  question: Which team won the most games in 2024-25?
+  answer_type: team
+  gold_sql: SELECT team FROM team_games WHERE season = '2024-25' GROUP BY team ORDER BY SUM(won) DESC LIMIT 1
+- id: s022
+  tier: simple
+  question: How many steals did Jrue Holiday have in 2020-21?
+  gold_sql: SELECT SUM(stl) FROM player_games WHERE player_id = 'nba:p3995' AND season = '2020-21' AND played = 1
+- id: s023
+  tier: simple
+  question: What was Anthony Edwards' field goal percentage in 2023-24?
+  answer_type: percent
+  gold_sql: SELECT 1.0 * SUM(fgm) / SUM(fga) FROM player_games WHERE player_id = 'nba:p4594268' AND season = '2023-24' AND played = 1
+  round: 4
+  tolerance: 0.001
+- id: s024
+  tier: simple
+  question: How many games did LeBron James play in 2022-23?
+  gold_sql: SELECT COUNT(*) FROM player_games WHERE player_id = 'nba:p1966' AND season = '2022-23' AND played = 1
+- id: s025
+  tier: simple
+  question: What was the largest margin of victory in any game in 2021-22?
+  gold_sql: SELECT MAX(margin) FROM games WHERE season = '2021-22'
+- id: s026
+  tier: simple
+  question: How many points did Damian Lillard score in 2023-24?
+  gold_sql: SELECT SUM(pts) FROM player_games WHERE player_id = 'nba:p6606' AND season = '2023-24' AND played = 1
+- id: s027
+  tier: simple
+  question: How many free throws did James Harden make in 2021-22?
+  notes: Traded mid-season (BKN then PHI); the total spans both teams.
+  gold_sql: SELECT SUM(ftm) FROM player_games WHERE player_id = 'nba:p3992' AND season = '2021-22' AND played = 1
+- id: s028
+  tier: simple
+  question: Who had the most total assists in 2022-23?
+  answer_type: name
+  gold_sql: SELECT player_name FROM player_games WHERE season = '2022-23' GROUP BY player_id ORDER BY SUM(ast) DESC LIMIT 1
+- id: s029
+  tier: simple
+  question: How many games in 2023-24 went to double overtime or longer?
+  gold_sql: SELECT COUNT(*) FROM games WHERE season = '2023-24' AND overtime_periods >= 2
+- id: s030
+  tier: simple
+  question: What was Tyrese Haliburton's assists per game in 2023-24?
+  gold_sql: SELECT AVG(ast) FROM player_games WHERE player_id = 'nba:p4396993' AND season = '2023-24' AND played = 1
+  round: 2
+  tolerance: 0.1
+- id: s032
+  tier: simple
+  question: How many different players scored 50 or more points in a game in 2023-24?
+  gold_sql: SELECT COUNT(DISTINCT player_id) FROM player_games WHERE season = '2023-24' AND pts >= 50
+- id: s033
+  tier: simple
+  question: How many 50-point games were there in 2023-24?
+  gold_sql: SELECT COUNT(*) FROM player_games WHERE season = '2023-24' AND pts >= 50
+- id: s034
+  tier: simple
+  question: Who scored the most points in a single game in the 2020-21 season?
+  answer_type: name
+  gold_sql: SELECT player_name FROM player_games WHERE season = '2020-21' ORDER BY pts DESC LIMIT 1
+- id: s035
+  tier: simple
+  question: What was Ja Morant's points per game in 2021-22?
+  gold_sql: SELECT AVG(pts) FROM player_games WHERE player_id = 'nba:p4279888' AND season = '2021-22' AND played = 1
+  round: 2
+  tolerance: 0.1
+- id: s036
+  tier: simple
+  question: How many games did Zion Williamson play in 2021-22?
+  notes: He missed the whole season; the right answer is 0, not "no data".
+  gold_sql: SELECT COUNT(*) FROM player_games WHERE player_id = 'nba:p4395628' AND season = '2021-22' AND played = 1
+- id: s037
+  tier: simple
+  question: How many points did Kevin Durant score in 2022-23?
+  notes: Traded mid-season (BKN then PHX).
+  gold_sql: SELECT SUM(pts) FROM player_games WHERE player_id = 'nba:p3202' AND season = '2022-23' AND played = 1
+- id: s038
+  tier: simple
+  question: Which team did Kevin Durant finish the 2022-23 season with?
+  answer_type: team
+  gold_sql: SELECT team FROM player_games WHERE player_id = 'nba:p3202' AND season = '2022-23' AND played = 1 ORDER BY game_date DESC LIMIT 1
+- id: s039
+  tier: simple
+  question: How many wins did the Detroit Pistons have in 2023-24?
+  gold_sql: SELECT COUNT(*) FROM team_games WHERE team = 'DET' AND season = '2023-24' AND won = 1
+- id: s041
+  tier: simple
+  question: How many total points (both teams combined) were scored in the highest-scoring game of 2022-23?
+  gold_sql: SELECT MAX(home_score + away_score) FROM games WHERE season = '2022-23'
+- id: s042
+  tier: simple
+  question: Which player played the most total minutes in 2023-24?
+  answer_type: name
+  gold_sql: SELECT player_name FROM player_games WHERE season = '2023-24' GROUP BY player_id ORDER BY SUM(minutes) DESC LIMIT 1
+- id: s044
+  tier: simple
+  question: What was the Oklahoma City Thunder's average point margin per game in 2024-25?
+  gold_sql: SELECT AVG(margin) FROM team_games WHERE team = 'OKC' AND season = '2024-25'
+  round: 2
+  tolerance: 0.1
+- id: s045
+  tier: simple
+  question: How many points did Jayson Tatum score in home games in 2023-24?
+  gold_sql: SELECT SUM(pts) FROM player_games WHERE player_id = 'nba:p4065648' AND season = '2023-24' AND is_home = 1 AND played = 1
+- id: s046
+  tier: simple
+  question: How many games did Draymond Green start in 2022-23?
+  gold_sql: SELECT COUNT(*) FROM player_games WHERE player_id = 'nba:p6589' AND season = '2022-23' AND started = 1 AND played = 1
+- id: s047
+  tier: simple
+  question: Who scored the most total points for the Celtics in 2023-24?
+  answer_type: name
+  gold_sql: SELECT player_name FROM player_games WHERE season = '2023-24' AND team = 'BOS' GROUP BY player_id ORDER BY SUM(pts) DESC LIMIT 1
+- id: s049
+  tier: simple
+  question: How many games did the San Antonio Spurs lose in 2023-24?
+  gold_sql: SELECT COUNT(*) FROM team_games WHERE team = 'SA' AND season = '2023-24' AND won = 0
+- id: s050
+  tier: simple
+  question: What was Devin Booker's three-point percentage in 2022-23?
+  answer_type: percent
+  gold_sql: SELECT 1.0 * SUM(fg3m) / SUM(fg3a) FROM player_games WHERE player_id = 'nba:p3136193' AND season = '2022-23' AND played = 1
+  round: 4
+  tolerance: 0.001
+- id: s035b
+  tier: simple
+  question: How many games did Victor Wembanyama have at least 5 blocks in 2023-24?
+  gold_sql: SELECT COUNT(*) FROM player_games WHERE player_id = 'nba:p5104157' AND season = '2023-24' AND blk >= 5
+- id: s039b
+  tier: simple
+  question: How many times did a team score 150 or more points in a game in 2023-24?
+  gold_sql: SELECT COUNT(*) FROM team_games WHERE season = '2023-24' AND pts >= 150
+- id: s040b
+  tier: simple
+  question: How many games did the Miami Heat win by exactly one point in 2022-23?
+  gold_sql: SELECT COUNT(*) FROM team_games WHERE team = 'MIA' AND season = '2022-23' AND margin = 1
+
+# names people actually type: nicknames, abbreviations, typos, team nicknames
+- id: s051
+  tier: simple
+  skills: [nickname]
+  question: How many points did the Greek Freak score in 2022-23?
+  gold_sql: SELECT SUM(pts) FROM player_games WHERE player_id = 'nba:p3032977' AND season = '2022-23' AND played = 1
+- id: s052
+  tier: simple
+  skills: [nickname]
+  question: How many games did the Joker play in 2022-23?
+  gold_sql: SELECT COUNT(*) FROM player_games WHERE player_id = 'nba:p3112335' AND season = '2022-23' AND played = 1
+- id: s053
+  tier: simple
+  skills: [nickname]
+  question: How many assists did SGA have in 2023-24?
+  gold_sql: SELECT SUM(ast) FROM player_games WHERE player_id = 'nba:p4278073' AND season = '2023-24' AND played = 1
+- id: s054
+  tier: simple
+  skills: [nickname]
+  question: How many rebounds did Wemby grab in 2024-25?
+  gold_sql: SELECT SUM(reb) FROM player_games WHERE player_id = 'nba:p5104157' AND season = '2024-25' AND played = 1
+- id: s055
+  tier: simple
+  skills: [typo]
+  question: How many points did Giannis Antetokoumpo score in 2023-24?
+  gold_sql: SELECT SUM(pts) FROM player_games WHERE player_id = 'nba:p3032977' AND season = '2023-24' AND played = 1
+- id: s056
+  tier: simple
+  skills: [nickname]
+  question: How many threes did Steph hit in 2023-24?
+  gold_sql: SELECT SUM(fg3m) FROM player_games WHERE player_id = 'nba:p3975' AND season = '2023-24' AND played = 1
+- id: s057
+  tier: simple
+  skills: [team_alias]
+  question: How many games did the Dubs win in 2022-23?
+  gold_sql: SELECT COUNT(*) FROM team_games WHERE team = 'GS' AND season = '2022-23' AND won = 1
+- id: s058
+  tier: simple
+  skills: [team_alias]
+  question: How many games did the Sixers win in 2023-24?
+  gold_sql: SELECT COUNT(*) FROM team_games WHERE team = 'PHI' AND season = '2023-24' AND won = 1
+- id: s059
+  tier: simple
+  skills: [nickname]
+  question: How many points did Jimmy Buckets score in 2022-23?
+  notes: The source stores him as "Jimmy Butler III".
+  gold_sql: SELECT SUM(pts) FROM player_games WHERE player_id = 'nba:p6430' AND season = '2022-23' AND played = 1
+- id: s060
+  tier: simple
+  skills: [team_alias]
+  question: How many home games did the Cavs win in 2023-24?
+  gold_sql: SELECT COUNT(*) FROM team_games WHERE team = 'CLE' AND season = '2023-24' AND is_home = 1 AND won = 1
+- id: s061
+  tier: simple
+  skills: [typo]
+  question: how many points did lebron score in 2023-24
+  gold_sql: SELECT SUM(pts) FROM player_games WHERE player_id = 'nba:p1966' AND season = '2023-24' AND played = 1
+- id: s062
+  tier: simple
+  skills: [nickname]
+  question: How many assists did CP3 have in 2022-23?
+  gold_sql: SELECT SUM(ast) FROM player_games WHERE player_id = 'nba:p2779' AND season = '2022-23' AND played = 1
+- id: s063
+  tier: simple
+  skills: [typo]
+  question: How many rebounds did Domantis Sabonas get in 2022-23?
+  gold_sql: SELECT SUM(reb) FROM player_games WHERE player_id = 'nba:p3155942' AND season = '2022-23' AND played = 1
+- id: s064
+  tier: simple
+  skills: [team_alias]
+  question: How many games did the Wolves win in 2023-24?
+  gold_sql: SELECT COUNT(*) FROM team_games WHERE team = 'MIN' AND season = '2023-24' AND won = 1

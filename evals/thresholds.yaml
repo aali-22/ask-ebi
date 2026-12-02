@@ -1,0 +1,15 @@
+# Floors for the committed runs in results/. CI fails when a re-graded run breaks one, or when re-grading changes a
+# committed number (grader or gold changed without re-running).
+runs:
+  test-full-opus:
+    min:accuracy_overall: 97.0
+    min:refusal_rate_unanswerable: 95.0
+    max:confident_wrong_rate: 2.0
+    min:grounded_rate_answered: 98.0
+  test-full-haiku:
+    min:accuracy_overall: 92.0
+    max:confident_wrong_rate: 5.0
+  test-agent_rag-opus:
+    min:accuracy_overall: 97.0
+  test-single_shot-opus:
+    min:accuracy_overall: 85.0
